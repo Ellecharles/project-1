@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RhythmicTasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b2733;
+    --bg:#f4f3f9;          /* light lavender-grey */
+    --card:#ffffff;
+    --line:#ebe9f2;
+    --muted:#8e8a9c;
+    --magenta:#b4147c;     /* primary deep pink */
+    --magenta-bright:#c81e8e;
+    --pink-soft:#fbe3f1;   /* tag / soft pink */
+    --pink-text:#b4147c;
+    --red:#e02d3c;         /* high priority */
+    --shadow:0 1px 2px rgba(43,39,51,.04),0 10px 30px -16px rgba(43,39,51,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .app{
+    display:grid;
+    grid-template-columns:262px 1fr 320px;
+    max-width:1360px;
+    margin:0 auto;
+    min-height:100vh;
+  }
+
+  /* ---- sidebar ---- */
+  aside{
+    border-right:1px solid var(--line);
+    padding:34px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:36px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    background:var(--card);
+  }
+  .brand h1{
+    font-weight:800;
+    font-size:27px;
+    letter-spacing:-.6px;
+    background:linear-gradient(90deg,var(--magenta),#7c2ae8);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    line-height:1;
+  }
+  .brand span{font-size:12.5px;color:var(--muted);margin-top:5px;display:block}
+
+  nav{display:flex;flex-direction:column;gap:4px}
+  .nav-item{
+    display:flex;align-items:center;gap:13px;
+    padding:11px 15px;border-radius:12px;
+    font-size:14.5px;font-weight:500;color:#56526a;cursor:pointer;
+    transition:background .15s,color .15s;
+    border:none;background:none;width:100%;text-align:left;font-family:inherit;
+  }
+  .nav-item:hover{background:#f6eef4}
+  .nav-item.active{background:var(--pink-soft);color:var(--magenta);font-weight:600}
+  .nav-item svg{width:19px;height:19px;flex-shrink:0}
+  .nav-item .count{margin-left:auto;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .nav-item.active .count{color:var(--magenta)}
+
+  .new-btn{
+    margin-top:auto;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--magenta);color:#fff;border:none;
+    padding:15px;border-radius:14px;font-size:15px;font-weight:700;
+    cursor:pointer;font-family:inherit;
+    box-shadow:0 10px 24px -8px var(--magenta);
+    transition:transform .12s,background .15s;
+  }
+  .new-btn:hover{background:var(--magenta-bright);transform:translateY(-1px)}
+  .new-btn:active{transform:translateY(0)}
+  .new-btn svg{width:20px;height:20px}
+
+  /* ---- main ---- */
+  main{padding:36px 40px 80px;min-width:0}
+  .top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+  h2{font-weight:700;font-size:30px;letter-spacing:-.8px;line-height:1.1}
+  .lede{color:var(--muted);font-size:15px;margin-top:8px}
+  .lede b{color:var(--ink);font-weight:700}
+
+  .tools{display:flex;gap:10px}
+  .tool{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);
+    padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;color:#56526a;
+    cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;
+  }
+  .tool:hover{border-color:var(--magenta);color:var(--magenta)}
+  .tool svg{width:16px;height:16px}
+
+  .filters{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+  .chip{
+    font-size:13px;font-weight:600;padding:8px 16px;border-radius:99px;
+    border:1px solid var(--line);background:var(--card);color:#56526a;
+    cursor:pointer;font-family:inherit;transition:all .15s;
+  }
+  .chip:hover{border-color:var(--magenta)}
+  .chip.on{background:var(--magenta);color:#fff;border-color:var(--magenta)}
+
+  /* ---- task list ---- */
+  .list{display:flex;flex-direction:column;gap:16px}
+  .task{
+    display:flex;gap:16px;align-items:flex-start;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:22px 24px;
+    box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+    transition:border-color .15s,opacity .2s,transform .12s;
+  }
+  .task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#d8d4e2}
+  .task[data-pri="high"]::before{background:var(--magenta)}
+  .task[data-pri="med"]::before{background:#e08a1e}
+  .task[data-pri="low"]::before{background:#3a9d8f}
+  .task:hover{transform:translateY(-1px);border-color:#ded9ec}
+  .task.done{opacity:.5}
+  .task.done .t-title{text-decoration:line-through}
+
+  .check{
+    appearance:none;-webkit-appearance:none;
+    width:24px;height:24px;border:2px solid #d4cfe0;border-radius:8px;
+    cursor:pointer;flex-shrink:0;margin-top:1px;position:relative;
+    transition:all .15s;background:#fff;
+  }
+  .check:hover{border-color:var(--magenta)}
+  .check:checked{background:var(--magenta);border-color:var(--magenta)}
+  .check:checked::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+  .t-body{flex:1;min-width:0}
+  .t-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .t-title{font-size:18px;font-weight:700;letter-spacing:-.3px}
+  .t-meta{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+  .t-meta svg{width:15px;height:15px}
+  .t-tags{display:flex;gap:9px;margin-top:11px;align-items:center;flex-wrap:wrap}
+  .tag{font-size:12px;font-weight:700;padding:4px 12px;border-radius:8px;background:var(--pink-soft);color:var(--pink-text)}
+  .tag.health{background:#fbe3f1;color:#b4147c}
+  .tag.personal{background:#fbe3f1;color:#b4147c}
+  .pri-flag{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;display:flex;align-items:center;gap:5px;color:var(--red)}
+  .pri-flag svg{width:14px;height:14px}
+  .t-sub{font-size:14px;font-style:italic;color:var(--muted)}
+  .t-note{font-size:15px;color:#615d72;margin-top:12px;line-height:1.6}
+  .del{margin-left:8px;background:none;border:none;color:#cdc8db;cursor:pointer;padding:5px;border-radius:8px;flex-shrink:0;transition:color .15s,background .15s}
+  .del:hover{color:var(--magenta);background:var(--pink-soft)}
+  .del svg{width:17px;height:17px;display:block}
+
+  .empty{text-align:center;padding:64px 20px;color:var(--muted)}
+  .empty svg{width:44px;height:44px;opacity:.35;margin-bottom:14px;color:var(--magenta)}
+
+  /* ---- right rail ---- */
+  .rail{padding:36px 28px;display:flex;flex-direction:column;gap:20px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+  .panel h3{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:18px}
+  .bar-track{height:9px;border-radius:99px;background:#efecf6;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--magenta),#e34fb0);transition:width .4s ease}
+  .bar-meta{display:flex;justify-content:space-between;margin-top:12px;font-size:13.5px}
+  .bar-meta .l{color:var(--muted);font-weight:500}
+  .bar-meta .r{font-weight:700}
+
+  .dl{display:flex;flex-direction:column;gap:18px}
+  .dl-item{display:flex;gap:14px}
+  .dl-item .stripe{width:4px;border-radius:99px;background:var(--red);flex-shrink:0}
+  .dl-item:nth-child(2) .stripe{background:var(--magenta)}
+  .dl-item .dl-title{font-size:15px;font-weight:600}
+  .dl-item .dl-when{font-size:13px;color:var(--muted);margin-top:3px}
+
+  .tip{background:var(--pink-soft);border:none}
+  .tip .eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--magenta);margin-bottom:12px}
+  .tip .eyebrow svg{width:16px;height:16px}
+  .tip p{font-size:14.5px;line-height:1.6;color:#5a3a52}
+
+  /* ---- modal ---- */
+  .scrim{position:fixed;inset:0;background:rgba(43,39,51,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .scrim.show{display:flex}
+  .modal{background:var(--card);border-radius:22px;width:100%;max-width:460px;padding:30px;box-shadow:0 30px 60px -20px rgba(43,39,51,.4);animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+  .modal h3{font-size:23px;font-weight:700;letter-spacing:-.5px;margin-bottom:22px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .field input,.field textarea,.field select{
+    width:100%;border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink);
+    transition:border-color .15s;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--magenta)}
+  .field textarea{resize:vertical;min-height:66px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-actions{display:flex;gap:10px;margin-top:24px}
+  .btn-ghost{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:#56526a}
+  .btn-ghost:hover{background:#f6eef4}
+  .btn-solid{flex:1;padding:13px;border-radius:12px;border:none;background:var(--magenta);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn-solid:hover{background:var(--magenta-bright)}
+
+  @media(max-width:1080px){
+    .app{grid-template-columns:262px 1fr}
+    .rail{display:none}
+  }
+  @media(max-width:760px){
+    .app{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:18px;padding:18px 20px}
+    .brand{flex:1}
+    nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+    .new-btn{margin:0;padding:11px 16px}
+    main{padding:24px 20px 60px}
+    h2{font-size:25px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>RhythmicTasks</h1>
+      <span>Stay in the flow</span>
+    </div>
+    <nav>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button>
+      <button class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Task list<span class="count" id="nav-open">0</span></button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Analytics</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M6 7l1 13h10l1-13M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Categories</button>
+    </nav>
+    <button class="new-btn" onclick="openModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+      New Task
+    </button>
+  </aside>
+
+  <main>
+    <div class="top-row">
+      <div>
+        <h2>Daily Focus</h2>
+        <p class="lede">You have <b id="open-count">0</b> tasks scheduled for today.</p>
+      </div>
+      <div class="tools">
+        <button class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filter</button>
+        <button class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h12M3 12h9M3 18h6M17 6v12M17 18l3-3M17 18l-3-3"/></svg>Sort</button>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="work">Work</button>
+      <button class="chip" data-f="health">Health</button>
+      <button class="chip" data-f="personal">Personal</button>
+      <button class="chip" data-f="high">High priority</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </main>
+
+  <div class="rail">
+    <div class="panel">
+      <h3>Focus Progress</h3>
+      <div class="bar-track"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+      <div class="bar-meta"><span class="l" id="bar-pct">0% Completed</span><span class="r" id="bar-count">0/0 tasks</span></div>
+    </div>
+
+    <div class="panel">
+      <h3>Upcoming Deadlines</h3>
+      <div class="dl">
+        <div class="dl-item"><div class="stripe"></div><div><div class="dl-title">Client Proposal</div><div class="dl-when">In 2 hours</div></div></div>
+        <div class="dl-item"><div class="stripe"></div><div><div class="dl-title">Review Design System</div><div class="dl-when">Tomorrow, 10 AM</div></div></div>
+      </div>
+    </div>
+
+    <div class="panel tip">
+      <div class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>Daily Tip</div>
+      <p>Try the "Two-Minute Rule": if a task takes less than two minutes, do it now instead of scheduling it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="modal">
+    <h3>New Task</h3>
+    <div class="field">
+      <label>Title</label>
+      <input id="f-title" placeholder="What needs doing?" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Note</label>
+      <textarea id="f-note" placeholder="Optional detail"></textarea>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label>Category</label>
+        <select id="f-cat"><option value="work">Work</option><option value="health">Health</option><option value="personal">Personal</option></select>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="f-pri"><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>When</label>
+      <input id="f-when" placeholder="e.g. Today, 2:00 PM" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-solid" onclick="saveTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let tasks=[
+  {id:1,title:"Quarterly Financial Review",note:"Analyze the Q3 performance metrics and prepare the visualization deck for the stakeholders meeting. Focus on the core growth areas.",cat:"work",pri:"high",when:"Today, 2:00 PM",done:false},
+  {id:2,title:"Evening Yoga Flow",sub:"Meditation & Recovery",cat:"health",pri:"low",when:"6:30 PM",done:false},
+  {id:3,title:"Grocery Run",sub:"Weekly restock",cat:"personal",pri:"med",when:"Tomorrow",done:false},
+  {id:4,title:"Client Proposal",note:"First pass before review.",cat:"work",pri:"high",when:"In 2 hours",done:false},
+  {id:5,title:"Review Design System",note:"Check spacing tokens and color contrast.",cat:"work",pri:"med",when:"Tomorrow, 10 AM",done:true},
+];
+let filter="all", seq=6;
+
+const $=s=>document.querySelector(s);
+const list=$("#list");
+const clockSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const calSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const flagSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
+
+function render(){
+  const shown=tasks.filter(t=>{
+    if(filter==="all")return true;
+    if(filter==="high")return t.pri==="high";
+    return t.cat===filter;
+  });
+  list.innerHTML="";
+  if(!shown.length){
+    list.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><div>Nothing here yet. Add a task to stay in the flow.</div></div>';
+  }
+  shown.forEach(t=>{
+    const el=document.createElement("div");
+    el.className="task"+(t.done?" done":"");
+    el.dataset.pri=t.pri;
+    const useCal=/tomorrow|today|mon|tue|wed|thu|fri|sat|sun/i.test(t.when)&&!/:/.test(t.when)?calSvg:clockSvg;
+    el.innerHTML=`
+      <input type="checkbox" class="check" ${t.done?"checked":""} onchange="toggle(${t.id})">
+      <div class="t-body">
+        <div class="t-head">
+          <span class="t-title">${esc(t.title)}</span>
+          <span class="t-meta">${t.when?useCal+esc(t.when):""}</span>
+        </div>
+        <div class="t-tags">
+          <span class="tag ${t.cat}">${cap(t.cat)}</span>
+          ${t.pri==="high"?`<span class="pri-flag">${flagSvg}High Priority</span>`:""}
+          ${t.sub?`<span class="t-sub">${esc(t.sub)}</span>`:""}
+        </div>
+        ${t.note?`<p class="t-note">${esc(t.note)}</p>`:""}
+      </div>
+      <button class="del" onclick="del(${t.id})" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>`;
+    list.appendChild(el);
+  });
+  stats();
+}
+
+function stats(){
+  const total=tasks.length, done=tasks.filter(t=>t.done).length, open=total-done;
+  const pct=total?Math.round(done/total*100):0;
+  $("#open-count").textContent=open;
+  $("#nav-open").textContent=open;
+  $("#bar").style.width=pct+"%";
+  $("#bar-pct").textContent=pct+"% Completed";
+  $("#bar-count").textContent=`${done}/${total} tasks`;
+}
+
+function toggle(id){const t=tasks.find(t=>t.id===id);t.done=!t.done;render();}
+function del(id){tasks=tasks.filter(t=>t.id!==id);render();}
+
+function openModal(){$("#scrim").classList.add("show");setTimeout(()=>$("#f-title").focus(),50);}
+function closeModal(){$("#scrim").classList.remove("show");["f-title","f-note","f-when"].forEach(i=>$("#"+i).value="");}
+function saveTask(){
+  const title=$("#f-title").value.trim();
+  if(!title){$("#f-title").focus();return;}
+  tasks.unshift({id:seq++,title,note:$("#f-note").value.trim(),cat:$("#f-cat").value,pri:$("#f-pri").value,when:$("#f-when").value.trim(),done:false});
+  closeModal();render();
+}
+
+$("#filters").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+  b.classList.add("on");filter=b.dataset.f;render();
+});
+$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+render();
+</script>
+</body>
+</html>
